@@ -1,5 +1,5 @@
 # PRG04 — Programação Web IV
-## Projeto: Rotina RPG (back-end) — DalyGame
+## Projeto: Rotina RPG (back-end) — DailyGame
 
 **Instituição:** Instituto Federal de Educação, Ciência e Tecnologia da Bahia — IFBA Campus Irecê  
 **Disciplina:** Programação Web IV (PRG04)  
@@ -22,7 +22,7 @@
 | **Recompensas e conquistas** | A pessoa cria os próprios prêmios e troca por moedas. Conquistas e frases de motivação são gerenciadas pelo admin |
 | **Cenários de fundo** | O admin cadastra cenários (4 fotos do Pexels vêm prontas); a pessoa escolhe um ou envia a própria imagem |
 
-O front-end (React) fica em outro repositório: `DalyGame_IFBA_projetoWEB` (https://github.com/JeffersonBatista19/DalyGame_IFBA_projetoWEB).
+O front-end (React) fica em outro repositório: `DailyGame_IFBA_projetoWEB` (https://github.com/JeffersonBatista19/DailyGame_IFBA_projetoWEB).
 
 ---
 
