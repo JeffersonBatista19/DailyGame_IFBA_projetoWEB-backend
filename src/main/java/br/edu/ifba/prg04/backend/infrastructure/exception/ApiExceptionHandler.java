@@ -110,6 +110,26 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 request);
     }
 
+    // Projeto: login ausente ou errado → 401.
+    @ExceptionHandler(UnauthorizedException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ResponseEntity<Object> handleUnauthorizedException(
+            final UnauthorizedException exception,
+            final WebRequest request) {
+
+        return construirMensagemDeErro(exception, exception.getMessage(), HttpStatus.UNAUTHORIZED, request);
+    }
+
+    // Projeto: logado, mas sem permissão (ex.: usuário comum na área do admin) → 403.
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ResponseEntity<Object> handleForbiddenException(
+            final ForbiddenException exception,
+            final WebRequest request) {
+
+        return construirMensagemDeErro(exception, exception.getMessage(), HttpStatus.FORBIDDEN, request);
+    }
+
     /**
      * Qualquer outro erro inesperado → 500 INTERNAL SERVER ERROR,
      * com uma mensagem genérica (sem expor detalhes do servidor).
