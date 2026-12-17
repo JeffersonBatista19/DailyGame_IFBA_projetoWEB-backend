@@ -1,13 +1,26 @@
 {
   "info": {
-    "name": "PRG04 - Usuarios (Aula 19)",
-    "description": "Validação dos endpoints GET, POST, PUT e DELETE do UsuarioController. Rode a aplicação (Prg04BackendApplication) e execute as requisições em ordem.",
+    "name": "PRG04 - Rotina RPG",
+    "description": "Rode a aplicação (Prg04BackendApplication) e execute primeiro \"Login admin\": ele guarda o token e todas as outras requisições já usam. As rotas /usuarios e /admin só funcionam com o admin (admin@rotina.com).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" }
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
   ],
   "item": [
+    {
+      "name": "Login admin",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@rotina.com\",\n  \"senha\": \"admin123\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('token', pm.response.json().token);"] } }]
+    },
     {
       "name": "Entrega 1 - GET",
       "item": [
