@@ -1,7 +1,6 @@
 package br.edu.ifba.prg04.backend.usuario.service;
 
 import br.edu.ifba.prg04.backend.usuario.entity.Usuario;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -16,10 +15,8 @@ import org.springframework.data.domain.Pageable;
  */
 public interface UsuarioIService {
 
-    // Aula 19: criei essa interface para seguir a estrutura do projeto exemplo.
-
-    // Aula 22: findAll agora recebe um Pageable e devolve uma página (Page).
-    Page<Usuario> findAll(Pageable pageable);
+    // Projeto: o findAll ganhou um filtro de busca (nome ou e-mail) para o painel do admin.
+    Page<Usuario> findAll(String busca, Pageable pageable);
 
     Usuario findById(Long id);
 

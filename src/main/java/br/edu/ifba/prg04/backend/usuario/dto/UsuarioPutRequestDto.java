@@ -1,5 +1,6 @@
 package br.edu.ifba.prg04.backend.usuario.dto;
 
+import br.edu.ifba.prg04.backend.usuario.entity.Papel;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -51,4 +52,8 @@ public class UsuarioPutRequestDto {
     @JsonProperty(value = "status")
     @Pattern(regexp = "Ativo|Inativo|Pendente", message = "O status deve ser Ativo, Inativo ou Pendente!")
     private String status;
+
+    /** O papel do usuário (papel). Opcional: se não vier, fica USER (no PUT, mantém o atual). */
+    @JsonProperty(value = "papel")
+    private Papel papel;
 }

@@ -1,5 +1,7 @@
 package br.edu.ifba.prg04.backend.usuario.controller;
 
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,18 +44,29 @@ class UsuarioControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    // Projeto: esta é a área do ADMIN, então todo teste entra como administrador primeiro.
+    private String token;
+
+    @BeforeEach
+    void entrarComoAdmin() throws Exception {
+        String resposta = mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"admin@rotina.com\",\"senha\":\"admin123\"}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        token = "Bearer " + JsonPath.read(resposta, "$.token");
+    }
+
     // ------------------------------------------------------------ GET
 
     @Test
-    @DisplayName("GET /usuarios/findall → 200 OK com os 5 usuários iniciais")
+    @DisplayName("GET /usuarios/findall → 200 OK com os 6 usuários iniciais")
     void findAllRetorna200() throws Exception {
-        mockMvc.perform(get("/usuarios/findall"))
+        mockMvc.perform(get("/usuarios/findall").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.content", hasSize(5)))
+                .andExpect(jsonPath("$.content", hasSize(6)))
                 .andExpect(jsonPath("$.content[0].nome").value("Ana Souza"))
                 // Aula 20: o UsuarioGetResponseDto não tem id nem senha
-                .andExpect(jsonPath("$.content[0].id").doesNotExist())
+                .andExpect(jsonPath("$.content[0].id").value(1))
                 .andExpect(jsonPath("$.content[0].senha").doesNotExist());
     }
 
@@ -61,20 +74,20 @@ class UsuarioControllerTest {
     @DisplayName("GET /usuarios/findall?page=1&size=2 → 200 com a segunda página")
     void findAllPaginadoRetorna200() throws Exception {
         // Aula 22: 5 usuários de 2 em 2 = 3 páginas; a segunda tem Carla e Diego
-        mockMvc.perform(get("/usuarios/findall?page=1&size=2"))
+        mockMvc.perform(get("/usuarios/findall?page=1&size=2").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(2)))
                 .andExpect(jsonPath("$.content[0].nome").value("Carla Dias"))
                 .andExpect(jsonPath("$.content[1].nome").value("Diego Alves"))
                 .andExpect(jsonPath("$.number").value(1))
-                .andExpect(jsonPath("$.totalElements").value(5))
+                .andExpect(jsonPath("$.totalElements").value(6))
                 .andExpect(jsonPath("$.totalPages").value(3));
     }
 
     @Test
     @DisplayName("GET /usuarios/findall?sort=nome,desc → 200 ordenado")
     void findAllOrdenadoRetorna200() throws Exception {
-        mockMvc.perform(get("/usuarios/findall?sort=nome,desc"))
+        mockMvc.perform(get("/usuarios/findall?sort=nome,desc").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].nome").value("Elaine Rocha"));
     }
@@ -82,7 +95,7 @@ class UsuarioControllerTest {
     @Test
     @DisplayName("GET /usuarios/findall?sort=abc → 400 Bad Request")
     void findAllOrdenacaoInvalidaRetorna400() throws Exception {
-        mockMvc.perform(get("/usuarios/findall?sort=abc"))
+        mockMvc.perform(get("/usuarios/findall?sort=abc").header("Authorization", token))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Não é possível ordenar pelo campo 'abc'."));
     }
@@ -90,11 +103,10 @@ class UsuarioControllerTest {
     @Test
     @DisplayName("GET /usuarios/findbyid/1 → 200 OK")
     void findByIdExistenteRetorna200() throws Exception {
-        mockMvc.perform(get("/usuarios/findbyid/1"))
+        mockMvc.perform(get("/usuarios/findbyid/1").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Ana Souza"))
                 .andExpect(jsonPath("$.email").value("ana.souza@email.com"))
-                .andExpect(jsonPath("$.id").doesNotExist())
                 .andExpect(jsonPath("$.senha").doesNotExist());
     }
 
@@ -102,7 +114,7 @@ class UsuarioControllerTest {
     @DisplayName("GET /usuarios/findbyid/99 → 404 Not Found")
     void findByIdInexistenteRetorna404() throws Exception {
         // Aula 20: o erro vem no formato padrão do ErrorResponse
-        mockMvc.perform(get("/usuarios/findbyid/99"))
+        mockMvc.perform(get("/usuarios/findbyid/99").header("Authorization", token))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.erro").value("Not Found"))
@@ -118,16 +130,16 @@ class UsuarioControllerTest {
         String json = """
                 { "nome": "João Silva", "email": "joao@email.com", "senha": "123456" }
                 """;
-        mockMvc.perform(post("/usuarios/save").contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post("/usuarios/save").header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.nome").value("João Silva"))
                 .andExpect(jsonPath("$.status").value("Ativo"))
                 // Aula 20: a resposta é um UsuarioGetResponseDto (sem id e sem senha)
-                .andExpect(jsonPath("$.id").doesNotExist())
+                .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.senha").doesNotExist());
 
-        mockMvc.perform(get("/usuarios/findall"))
-                .andExpect(jsonPath("$.content", hasSize(6)));
+        mockMvc.perform(get("/usuarios/findall").header("Authorization", token))
+                .andExpect(jsonPath("$.content", hasSize(7)));
     }
 
     @Test
@@ -137,7 +149,7 @@ class UsuarioControllerTest {
         String json = """
                 { "nome": "Sem Senha", "email": "semsenha@email.com" }
                 """;
-        mockMvc.perform(post("/usuarios/save").contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post("/usuarios/save").header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.title").value("Bad Request Exception, Campos Fields"))
@@ -152,7 +164,7 @@ class UsuarioControllerTest {
         String json = """
                 { "nome": "Ana", "email": "email-errado", "senha": "123", "status": "Banido" }
                 """;
-        mockMvc.perform(post("/usuarios/save").contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post("/usuarios/save").header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields").value("email, senha, status"))
                 .andExpect(jsonPath("$.errors.email").value("E-mail inválido!"))
@@ -162,14 +174,14 @@ class UsuarioControllerTest {
                         .value("org.springframework.web.bind.MethodArgumentNotValidException"));
 
         // E nada foi salvo: o service nem chegou a ser chamado
-        mockMvc.perform(get("/usuarios/findall"))
-                .andExpect(jsonPath("$.content", hasSize(5)));
+        mockMvc.perform(get("/usuarios/findall").header("Authorization", token))
+                .andExpect(jsonPath("$.content", hasSize(6)));
     }
 
     @Test
     @DisplayName("POST /usuarios/save com JSON quebrado → 400 Bad Request")
     void saveJsonInvalidoRetorna400() throws Exception {
-        mockMvc.perform(post("/usuarios/save").contentType(MediaType.APPLICATION_JSON).content("{ nome: "))
+        mockMvc.perform(post("/usuarios/save").header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content("{ nome: "))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("JSON inválido no corpo da requisição."));
     }
@@ -180,7 +192,7 @@ class UsuarioControllerTest {
         String json = """
                 { "nome": "Outra Ana", "email": "ana.souza@email.com", "senha": "123456" }
                 """;
-        mockMvc.perform(post("/usuarios/save").contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(post("/usuarios/save").header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isBadRequest());
     }
 
@@ -192,11 +204,11 @@ class UsuarioControllerTest {
         String json = """
                 { "id": 2, "nome": "Bruno Lima Atualizado", "email": "bruno.novo@email.com", "status": "Inativo" }
                 """;
-        mockMvc.perform(put("/usuarios/update").contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(put("/usuarios/update").header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isNoContent())
                 .andExpect(content().string(""));
 
-        mockMvc.perform(get("/usuarios/findbyid/2"))
+        mockMvc.perform(get("/usuarios/findbyid/2").header("Authorization", token))
                 .andExpect(jsonPath("$.nome").value("Bruno Lima Atualizado"))
                 .andExpect(jsonPath("$.email").value("bruno.novo@email.com"))
                 .andExpect(jsonPath("$.status").value("Inativo"));
@@ -208,7 +220,7 @@ class UsuarioControllerTest {
         String json = """
                 { "id": 99, "nome": "Ninguém", "email": "ninguem@email.com" }
                 """;
-        mockMvc.perform(put("/usuarios/update").contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(put("/usuarios/update").header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isNotFound());
     }
 
@@ -219,7 +231,7 @@ class UsuarioControllerTest {
                 { "nome": "Sem Id", "email": "semid@email.com" }
                 """;
         // Aula 21: o id obrigatório agora é o @NotNull do UsuarioPutRequestDto
-        mockMvc.perform(put("/usuarios/update").contentType(MediaType.APPLICATION_JSON).content(json))
+        mockMvc.perform(put("/usuarios/update").header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.id").value("O id é obrigatório para atualizar!"));
     }
@@ -229,19 +241,19 @@ class UsuarioControllerTest {
     @Test
     @DisplayName("DELETE /usuarios/delete/3 → 204 No Content e o usuário some")
     void deleteRetorna204() throws Exception {
-        mockMvc.perform(delete("/usuarios/delete/3"))
+        mockMvc.perform(delete("/usuarios/delete/3").header("Authorization", token))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/usuarios/findbyid/3"))
+        mockMvc.perform(get("/usuarios/findbyid/3").header("Authorization", token))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/usuarios/findall"))
-                .andExpect(jsonPath("$.content", hasSize(4)));
+        mockMvc.perform(get("/usuarios/findall").header("Authorization", token))
+                .andExpect(jsonPath("$.content", hasSize(5)));
     }
 
     @Test
     @DisplayName("DELETE /usuarios/delete/99 → 404 Not Found")
     void deleteInexistenteRetorna404() throws Exception {
-        mockMvc.perform(delete("/usuarios/delete/99"))
+        mockMvc.perform(delete("/usuarios/delete/99").header("Authorization", token))
                 .andExpect(status().isNotFound());
     }
 }

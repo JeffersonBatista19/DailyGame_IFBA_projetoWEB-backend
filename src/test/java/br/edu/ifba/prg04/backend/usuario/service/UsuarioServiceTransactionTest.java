@@ -48,7 +48,11 @@ class UsuarioServiceTransactionTest {
             throw new RuntimeException("Erro simulado depois de salvar!");
         }).when(usuarioDao).save(any(Usuario.class));
 
-        Usuario novo = new Usuario("Teste Rollback", "rollback@email.com", "123456", "Ativo");
+        Usuario novo = new Usuario();
+        novo.setNome("Teste Rollback");
+        novo.setEmail("rollback@email.com");
+        novo.setSenha("123456");
+        novo.setStatus("Ativo");
 
         assertThatThrownBy(() -> usuarioService.save(novo))
                 .hasMessage("Erro simulado depois de salvar!");

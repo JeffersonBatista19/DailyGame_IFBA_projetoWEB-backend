@@ -11,6 +11,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
 
+import java.util.Map;
+
 /**
  * Cliente da nossa própria API, usando o WebClient.
  *
@@ -28,7 +30,8 @@ public class SpringClient {
         // Aula 22: deixo o log só em INFO, senão o console enche de mensagens internas
         ((Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME)).setLevel(Level.INFO);
 
-        WebClient webClient = criarWebClient("http://localhost:8080/usuarios");
+        // Projeto: a API agora exige login, então entro como administrador antes de consumir.
+        WebClient webClient = entrar("http://localhost:8080", "admin@rotina.com", "admin123");
 
         // Aula 22: 1) GET paginado
         log.info("GET /findall -> {}", listarUsuarios(webClient, 0, 3));
@@ -45,6 +48,20 @@ public class SpringClient {
             // Ao rodar pela segunda vez o e-mail já existe, e a API responde 400
             log.warn("POST /save falhou ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
         }
+    }
+
+    // Projeto: faz o login (POST /auth/login) e devolve um WebClient que já manda o token em todas as chamadas
+    static WebClient entrar(String urlBase, String email, String senha) {
+        Map<?, ?> resposta = WebClient.create(urlBase).post()
+                .uri("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of("email", email, "senha", senha))
+                .retrieve()
+                .bodyToMono(Map.class)
+                .block();
+        return criarWebClient(urlBase + "/usuarios").mutate()
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + resposta.get("token"))
+                .build();
     }
 
     // Aula 22: configuro o WebClient com o builder, passando a URL base da API

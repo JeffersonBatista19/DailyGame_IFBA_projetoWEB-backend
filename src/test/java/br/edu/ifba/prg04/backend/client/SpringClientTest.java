@@ -21,13 +21,13 @@ class SpringClientTest {
     @Test
     @DisplayName("WebClient consome o GET paginado e o POST da própria API")
     void consomeGetEPost() {
-        WebClient webClient = SpringClient.criarWebClient("http://localhost:" + porta + "/usuarios");
+        WebClient webClient = SpringClient.entrar("http://localhost:" + porta, "admin@rotina.com", "admin123");
 
         assertThat(SpringClient.listarUsuarios(webClient, 0, 3))
-                .contains("\"content\"", "Ana Souza", "\"totalElements\":5")
+                .contains("\"content\"", "Ana Souza", "\"totalElements\":6")
                 .doesNotContain("Diego Alves");
 
-        UsuarioPostRequestDto novo = new UsuarioPostRequestDto("Joao", "joao@gmail.com", "123456", null);
+        UsuarioPostRequestDto novo = new UsuarioPostRequestDto("Joao", "joao@gmail.com", "123456", null, null);
 
         assertThat(SpringClient.cadastrarUsuario(webClient, novo))
                 .contains("joao@gmail.com")
