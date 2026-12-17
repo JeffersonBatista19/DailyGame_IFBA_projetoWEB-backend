@@ -84,7 +84,7 @@ src/main/java/br/edu/ifba/prg04/backend/
 
 ## 4. Modelo de classes
 
-13 classes e 12 relacionamentos.
+14 entidades (13 classes de domínio mais `UsuarioConquista`, a tabela de ligação do N:N) e 12 relacionamentos.
 
 ```mermaid
 erDiagram
