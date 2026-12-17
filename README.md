@@ -37,7 +37,26 @@ Java 21 e IntelliJ IDEA (ou o Maven que vem com ele).
 3. A API sobe em `http://localhost:8080`
 4. Para ver o site, rodar também o front-end (veja o README do repositório do React)
 
-O banco é o **H2 em memória**: os dados voltam ao inicial cada vez que a API reinicia.
+Por padrão o banco é o **H2 em memória** (veja a seção abaixo para usar o Supabase).
+
+### Banco de dados: H2 (padrão) ou Supabase (PostgreSQL)
+
+| Modo | Quando usar | Dados |
+|---|---|---|
+| **H2 em memória** (padrão) | Rodar rápido, sem configurar nada. Também é o banco dos testes | Voltam ao inicial cada vez que a API reinicia |
+| **Supabase (PostgreSQL)** | Apresentação e uso real | Ficam salvos online e **não somem ao reiniciar** |
+
+Para usar o Supabase, ative o perfil `supabase` e defina 3 variáveis de ambiente. **A senha do banco nunca vai para o repositório**, ela existe só na sua máquina:
+
+| Variável | Valor (do painel do Supabase: Connect → Session pooler) |
+|---|---|
+| `SUPABASE_DB_URL` | `jdbc:postgresql://<host-do-pooler>:5432/postgres` |
+| `SUPABASE_DB_USER` | `postgres.<id-do-projeto>` |
+| `SUPABASE_DB_PASSWORD` | a senha que você definiu ao criar o projeto |
+
+No IntelliJ: **Run → Edit Configurations → Prg04BackendApplication**. Em *Active profiles* escreva `supabase` e, em *Environment variables*, as três variáveis (`NOME=valor;NOME2=valor2`). Na primeira execução o Hibernate cria as tabelas sozinho (`ddl-auto=update`) e os dados iniciais (administrador, conquistas, mensagens e cenários) são cadastrados só se o banco estiver vazio. As tabelas ficam visíveis em **Table Editor** no painel do Supabase.
+
+Observação: os tokens de login continuam na memória do servidor, então reiniciar a API pede novo login, mas as contas e os dados continuam salvos.
 
 ### Contas de exemplo
 

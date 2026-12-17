@@ -3,7 +3,6 @@ package br.edu.ifba.prg04.backend.cenario.entity;
 import br.edu.ifba.prg04.backend.infrastructure.entity.PersistenceEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,8 +23,8 @@ public class Cenario extends PersistenceEntity {
     @Column(nullable = false)
     private String nome;
 
-    @Lob
-    @Column(nullable = false)
+    // Projeto: TEXT em vez de @Lob, para funcionar também no PostgreSQL (Supabase)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String arquivo;
 
     /** Crédito do autor da imagem (para respeitar a licença). */

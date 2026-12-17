@@ -45,6 +45,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Projeto: driver do PostgreSQL, usado quando o perfil "supabase" está ativo (banco online) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- Lombok — elimina getters/setters/construtores repetitivos -->
         <dependency>
             <groupId>org.projectlombok</groupId>

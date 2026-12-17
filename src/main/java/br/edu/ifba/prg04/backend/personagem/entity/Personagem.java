@@ -5,7 +5,6 @@ import br.edu.ifba.prg04.backend.usuario.entity.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -34,11 +33,12 @@ public class Personagem extends PersistenceEntity {
     private String nome;
 
     /** Foto do personagem (imagem em texto, data URL). */
-    @Lob
+    // Projeto: TEXT funciona no H2 e no PostgreSQL (o @Lob de String vira "oid" no PostgreSQL e dá erro ao ler)
+    @Column(columnDefinition = "TEXT")
     private String foto;
 
     /** Imagem de fundo que a própria pessoa enviou. */
-    @Lob
+    @Column(columnDefinition = "TEXT")
     private String fundo;
 
     private int xp;
